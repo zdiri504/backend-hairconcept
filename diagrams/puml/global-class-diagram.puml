@@ -1,0 +1,197 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Segoe UI
+skinparam class {
+  BackgroundColor white
+  BorderColor #333333
+}
+
+title HairConcept Database Class Diagram (MySQL Tables + Relations)
+
+package "Users & Auth" {
+  class utilisateurs <<table>> {
+    +id: INT <<PK>>
+    nom: VARCHAR
+    email: VARCHAR <<UK>>
+    mot_de_passe_hash: VARCHAR
+    expiration_jeton_reinitialisation: DATETIME
+    cree_le: TIMESTAMP
+  }
+
+  class administrateurs <<table>> {
+    +id: INT <<PK>>
+    nom: VARCHAR
+    email: VARCHAR <<UK>>
+    telephone: VARCHAR
+    mot_de_passe_hash: VARCHAR
+    expiration_jeton_reinitialisation: DATETIME
+    cree_le: TIMESTAMP
+  }
+
+  class clients <<table>> {
+    +id: INT <<PK>>
+    nom: VARCHAR
+    email: VARCHAR <<UK>>
+    telephone: VARCHAR
+    mot_de_passe_hash: VARCHAR
+    expiration_jeton_reinitialisation: DATETIME
+    cree_le: TIMESTAMP
+  }
+
+  class password_resets <<table>> {
+    +id: BIGINT <<PK>>
+    email: VARCHAR
+    entity: ENUM
+    user_table: VARCHAR
+    user_id: INT
+    token_hash: VARCHAR
+    expires_at: DATETIME
+    consumed_at: DATETIME
+    request_ip: VARCHAR
+    user_agent: VARCHAR
+    created_at: TIMESTAMP
+  }
+}
+
+package "Catalog" {
+  class services <<table>> {
+    +id: INT <<PK>>
+    nom: VARCHAR
+    description: TEXT
+    prix: DECIMAL
+    duree_minutes: INT
+    type_service: ENUM
+    actif: TINYINT(1)
+    cree_le: TIMESTAMP
+  }
+
+  class produits <<table>> {
+    +id: INT <<PK>>
+    nom: VARCHAR
+    description: TEXT
+    categorie: VARCHAR
+    prix: DECIMAL
+    stock: INT
+    image_url: VARCHAR
+    actif: TINYINT(1)
+    cree_le: TIMESTAMP
+  }
+
+  class barbiers <<table>> {
+    +id: INT <<PK>>
+    nom: VARCHAR
+    specialite: VARCHAR
+    actif: TINYINT(1)
+    cree_le: TIMESTAMP
+  }
+
+  class promotions <<table>> {
+    +id: INT <<PK>>
+    code: VARCHAR <<UK>>
+    libelle: VARCHAR
+    pourcentage_reduction: INT
+    date_debut: DATE
+    date_fin: DATE
+    actif: TINYINT(1)
+    cree_le: TIMESTAMP
+  }
+}
+
+package "Appointments & Cart" {
+  class rendez_vous <<table>> {
+    +id: INT <<PK>>
+    client_id: INT <<FK>>
+    nom_client: VARCHAR
+    telephone_client: VARCHAR
+    service_id: INT <<FK>>
+    barbier_id: INT <<FK>>
+    date_rdv: DATE
+    creneau: VARCHAR
+    date_rendez_vous: DATETIME
+    statut: ENUM
+    notes: TEXT
+    prix_total: DECIMAL
+    cree_le: TIMESTAMP
+  }
+
+  class creneaux_bloques <<table>> {
+    +id: INT <<PK>>
+    date: DATE
+    creneau: VARCHAR
+    raison: VARCHAR
+    cree_le: TIMESTAMP
+  }
+
+  class panier_items <<table>> {
+    +id: INT <<PK>>
+    client_id: INT <<FK>>
+    produit_id: INT <<FK>>
+    quantite: INT
+    cree_le: TIMESTAMP
+    modifie_le: TIMESTAMP
+  }
+}
+
+package "Recommendation" {
+  class client_reco_profiles <<table>> {
+    +client_id: INT <<PK,FK>>
+    visite_count: INT
+    last_login_at: DATETIME
+    last_activity_at: DATETIME
+    cree_le: TIMESTAMP
+    modifie_le: TIMESTAMP
+  }
+
+  class client_service_usage <<table>> {
+    +id: INT <<PK>>
+    client_id: INT <<FK>>
+    service_id: INT <<FK>>
+    usage_count: INT
+    last_used_at: DATETIME
+    cree_le: TIMESTAMP
+  }
+
+  class global_service_stats <<table>> {
+    +service_id: INT <<PK,FK>>
+    booking_count: INT
+    last_booked_at: DATETIME
+    cree_le: TIMESTAMP
+    modifie_le: TIMESTAMP
+  }
+
+  class recommendation_packs <<table>> {
+    +id: INT <<PK>>
+    nom: VARCHAR <<UK>>
+    description: TEXT
+    service_ids_json: JSON
+    remise_percent: INT
+    actif: TINYINT(1)
+    cree_le: TIMESTAMP
+  }
+}
+
+' Physical foreign keys
+clients "1" -- "0..*" rendez_vous
+services "1" -- "0..*" rendez_vous
+barbiers "1" -- "0..*" rendez_vous
+
+clients "1" -- "0..*" panier_items
+produits "1" -- "0..*" panier_items
+
+clients "1" -- "1" client_reco_profiles
+clients "1" -- "0..*" client_service_usage
+services "1" -- "0..*" client_service_usage
+services "1" -- "0..1" global_service_stats
+
+legend right
+Legend:
+- PK = Primary Key
+- FK = Foreign Key
+- UK = Unique Key
+endlegend
+
+@enduml

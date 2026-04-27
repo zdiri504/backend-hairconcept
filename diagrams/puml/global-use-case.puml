@@ -1,0 +1,92 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+
+actor Visitor
+actor Client
+actor Admin
+actor "SMTP Mail Service" as Mail
+
+Client --|> Visitor
+Admin --|> Visitor
+
+rectangle "HairConcept Platform (React + Express + MySQL)" {
+  usecase "Browse services" as UC_BrowseServices
+  usecase "Browse products shop" as UC_BrowseProducts
+  usecase "Browse barbers" as UC_BrowseBarbers
+  usecase "Client registration" as UC_Register
+  usecase "Client login" as UC_ClientLogin
+  usecase "Admin login" as UC_AdminLogin
+  usecase "Get authenticated profile" as UC_GetProfile
+
+  usecase "Book appointment" as UC_BookAppointment
+  usecase "View available slots" as UC_ViewSlots
+  usecase "View appointment history" as UC_History
+  usecase "Cancel appointment" as UC_CancelAppointment
+
+  usecase "Manage cart\n(add, update quantity, remove, clear)" as UC_ManageCart
+
+  usecase "Update personal profile" as UC_UpdateProfile
+
+  usecase "Request password reset" as UC_RequestReset
+  usecase "Reset password by token" as UC_ResetPassword
+  usecase "Send reset email" as UC_SendResetEmail
+
+  usecase "Get personalized recommendations" as UC_PersonalizedReco
+  usecase "Get Market Basket items" as UC_MarketItems
+  usecase "Get auto-ranked Market Basket recommendations" as UC_MarketReco
+  usecase "Build association rules from dataset" as UC_BuildRules
+  usecase "Compute automatic quality score\n(confidence + lift + support + coverage)" as UC_AutoScore
+
+  usecase "View dashboard stats" as UC_Dashboard
+  usecase "View revenue series" as UC_Revenue
+  usecase "Manage appointments and status" as UC_ManageAppointments
+  usecase "Manage blocked planning slots" as UC_ManageBlockedSlots
+  usecase "Manage services catalog" as UC_ManageServices
+  usecase "Manage products catalog" as UC_ManageProducts
+  usecase "Manage promotions" as UC_ManagePromotions
+  usecase "View clients and client appointments" as UC_ViewClients
+  usecase "Refresh Market Basket rule cache" as UC_RefreshRules
+}
+
+Visitor --> UC_BrowseServices
+Visitor --> UC_BrowseProducts
+Visitor --> UC_BrowseBarbers
+Visitor --> UC_Register
+Visitor --> UC_ClientLogin
+Visitor --> UC_RequestReset
+Visitor --> UC_ResetPassword
+
+Client --> UC_GetProfile
+Client --> UC_ViewSlots
+Client --> UC_BrowseBarbers
+Client --> UC_BookAppointment
+Client --> UC_History
+Client --> UC_CancelAppointment
+Client --> UC_ManageCart
+Client --> UC_UpdateProfile
+Client --> UC_PersonalizedReco
+Client --> UC_MarketItems
+Client --> UC_MarketReco
+
+Admin --> UC_AdminLogin
+Admin --> UC_Dashboard
+Admin --> UC_Revenue
+Admin --> UC_ManageAppointments
+Admin --> UC_ManageBlockedSlots
+Admin --> UC_ManageServices
+Admin --> UC_ManageProducts
+Admin --> UC_ManagePromotions
+Admin --> UC_ViewClients
+Admin --> UC_RefreshRules
+Admin --> UC_RequestReset
+Admin --> UC_ResetPassword
+
+UC_RequestReset ..> UC_SendResetEmail : <<include>>
+UC_SendResetEmail --> Mail
+
+UC_MarketReco ..> UC_BuildRules : <<include>>
+UC_MarketReco ..> UC_AutoScore : <<include>>
+@enduml
